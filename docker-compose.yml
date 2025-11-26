@@ -1,0 +1,66 @@
+# docker-compose.yml  (jeden plik na wszystko)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: appdb3
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD locally}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # jeśli chcesz init bez Flyway (opcjonalnie):
+      # - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d appdb3"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+#    ports: [ "8081:8080" ]
+    ports: [ "127.0.0.1:8081:8080" ] # tylko lokalnie
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    restart: unless-stopped
+
+#  frontend:
+#    build:
+#      context: ./frontend
+#      dockerfile: Dockerfile
+#    ports: [ "4200:4200" ]
+#    environment:
+#      API_URL: http://core-api:8080
+#    depends_on:
+#      core-api:
+#        condition: service_started
+#    volumes:
+#      - ./frontend:/app
+#      - /app/node_modules
+#    restart: unless-stopped
+
+  core-api:
+    build: ./core-api
+    image: store7/core-api
+    ports: ["8080:8080"]
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # JDBC do Postgresa (nazwa serwisu postgres)
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/appdb3
+      SPRING_DATASOURCE_USERNAME: app
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD locally}
+
+      # profil i JPA/Flyway
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_FLYWAY_ENABLED: "true"
+      SPRING_FLYWAY_LOCATIONS: classpath:db/expenseList7
+volumes:
+  pgdata:

@@ -1,0 +1,32 @@
+server:
+  port: 8080
+  error:
+    include-message: always
+
+fakturownia:
+  base-url: ${FAKTUROWNIA_BASE_URL}
+  api-token: ${FAKTUROWNIA_API_TOKEN}
+
+logging:
+  level:
+    core_api: INFO
+    org.springframework.web.reactive.function.client: INFO
+#    reactor.netty.http.client: DEBUG   # (opcjonalnie – dużo logów)
+
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/appdb3
+    username: app
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
+      hibernate.default_schema: public
+  flyway:
+    enabled: true
+    locations: classpath:db/expenseList7
+    baseline-on-migrate: true
+    default-schema: public
+    schemas: public
