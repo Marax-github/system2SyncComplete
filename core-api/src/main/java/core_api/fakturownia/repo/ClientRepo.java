@@ -2,6 +2,8 @@ package core_api.fakturownia.repo;
 
 import core_api.fakturownia.entity.ClientEntity;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -74,4 +76,6 @@ public interface ClientRepo extends JpaRepository<ClientEntity, Long> {
                 @Param("mobilePhone") String mobilePhone,
                 @Param("taxNoCheck") String taxNoCheck,
                 @Param("balance") String balance);
+
+    Page<ClientEntity> findByNameContainingIgnoreCase(String name, Pageable pageable);
 }

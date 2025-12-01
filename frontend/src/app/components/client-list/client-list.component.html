@@ -1,0 +1,108 @@
+<section class="client-list">
+  <header class="header">
+    <div>
+      <h2>Klienci</h2>
+      <p class="subtitle">Wyniki z lokalnej bazy (paginacja + wyszukiwarka po nazwie)</p>
+    </div>
+    <div class="controls">
+      <input
+        type="text"
+        [(ngModel)]="query"
+        (keyup.enter)="onSearch()"
+        placeholder="Szukaj po nazwie..."
+        [disabled]="loading"
+      />
+      <button type="button" (click)="onSearch()" [disabled]="loading">Szukaj</button>
+      <label>
+        Na stronę:
+        <select [(ngModel)]="size" (change)="onSearch()" [disabled]="loading">
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+          <option [ngValue]="50">50</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="info">Ładuję...</div>
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <table *ngIf="!loading && !error && clients.length" class="table">
+    <thead>
+      <tr>
+        <th>Nazwa</th>
+        <th>NIP</th>
+        <th>Miasto</th>
+        <th>Email</th>
+        <th>Telefon</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        *ngFor="let c of clients"
+        (click)="selectClient(c)"
+        [class.selected]="selectedClient?.extId === c.extId"
+        title="Kliknij aby zobaczyć faktury"
+      >
+        <td>{{ c.name }}</td>
+        <td>{{ c.taxNo || '—' }}</td>
+        <td>{{ c.city || '—' }}</td>
+        <td>{{ c.email || '—' }}</td>
+        <td>{{ c.phone || '—' }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div *ngIf="!loading && !error && !clients.length" class="info">Brak wyników.</div>
+
+  <div class="pagination" *ngIf="!loading && totalPages">
+    <button type="button" (click)="prev()" [disabled]="page === 0 || loading">Poprzednia</button>
+    <span>Strona {{ page + 1 }} / {{ totalPages }} • {{ totalElements }} rekordów</span>
+    <button type="button" (click)="next()" [disabled]="page + 1 >= totalPages || loading">Następna</button>
+  </div>
+
+  <section *ngIf="selectedClient" class="expenses">
+    <header class="subheader">
+      <div>
+        <h3>Faktury klienta</h3>
+        <p class="subtitle">{{ selectedClient.name }} (extId: {{ selectedClient.extId }})</p>
+      </div>
+    </header>
+
+    <div *ngIf="loadingExp" class="info">Ładuję faktury...</div>
+    <div *ngIf="errorExp" class="error">{{ errorExp }}</div>
+
+    <table *ngIf="!loadingExp && !errorExp && expenses.length" class="table">
+      <thead>
+        <tr>
+          <th>Numer</th>
+          <th>Data sprzedaży</th>
+          <th>Kwota</th>
+          <th>Waluta</th>
+          <th>Podgląd</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of expenses">
+          <td>{{ e.number }}</td>
+          <td>{{ e.sellDate || e.issueDate || '—' }}</td>
+          <td>{{ e.priceGross | number:'1.2-2' }}</td>
+          <td>{{ e.currency }}</td>
+          <td>
+            <a *ngIf="e.viewUrl" [href]="e.viewUrl" target="_blank" rel="noreferrer">podgląd</a>
+            <span *ngIf="!e.viewUrl">—</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="!loadingExp && !errorExp && !expenses.length" class="info">Brak faktur dla tego klienta.</div>
+
+    <div class="pagination" *ngIf="!loadingExp && expTotalPages">
+      <button type="button" (click)="expPrev()" [disabled]="expPage === 0 || loadingExp">Poprzednia</button>
+      <span>Strona {{ expPage + 1 }} / {{ expTotalPages }} • {{ expTotalElements }} faktur</span>
+      <button type="button" (click)="expNext()" [disabled]="expPage + 1 >= expTotalPages || loadingExp">Następna</button>
+    </div>
+  </section>
+</section>

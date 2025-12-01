@@ -28,20 +28,20 @@ services:
       ADMINER_DEFAULT_SERVER: postgres
     restart: unless-stopped
 
-#  frontend:
-#    build:
-#      context: ./frontend
-#      dockerfile: Dockerfile
-#    ports: [ "4200:4200" ]
-#    environment:
-#      API_URL: http://core-api:8080
-#    depends_on:
-#      core-api:
-#        condition: service_started
-#    volumes:
-#      - ./frontend:/app
-#      - /app/node_modules
-#    restart: unless-stopped
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports: [ "4200:4200" ]
+    environment:
+      API_URL: http://core-api:8080
+    depends_on:
+      core-api:
+        condition: service_started
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    restart: unless-stopped
 
   core-api:
     build: ./core-api

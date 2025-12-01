@@ -7,6 +7,8 @@
 
 ## Endpointy
 - `/api/fakturownia/clients` – lista z Fakturowni (stronicowana).
+- `/api/fakturownia/clients/searchByName?name=ACME&page=0&size=10` – wyszukiwanie klientów w lokalnej tabeli `clients` (case-insensitive). Gdy `name` krótsze niż 2 znaki zwraca zwykłą paginowaną listę wszystkich klientów. `size` domyślnie 10 (max 50); parametr `limit` wspierany wstecznie.
+- `/api/fakturownia/clients/{extId}/expenses?page=0&size=20&sort=issueDate,desc` – paginowana lista wydatków przypisanych do klienta (`clients.ext_id = expenses.client_ext_id`). Sort dozwolony: `issueDate|sellDate|createdAtApi|priceGross|number` z kierunkiem `asc|desc`, domyślnie `issueDate,desc`.
 - `/api/fakturownia/clients/sync?perPage=100` – ręczny trigger sync klientów (przyrostowy, używa kursora).
 - `/api/fakturownia/expense` – lista wydatków z opcjonalnym `from/to`.
 - `/api/fakturownia/expense/sync?perPage=50` – ręczny trigger sync wydatków (2 mies. wstecz).

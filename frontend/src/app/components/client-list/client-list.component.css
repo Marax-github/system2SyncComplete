@@ -1,0 +1,136 @@
+* {
+  box-sizing: border-box;
+}
+
+.client-list {
+  max-width: 1100px;
+  margin: 24px auto;
+  background: #f8fbff;
+  border: 1px solid #d7e4f4;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.header h2 {
+  margin: 0;
+  color: #0f3a69;
+}
+
+.subtitle {
+  margin: 4px 0 0 0;
+  color: #4b6075;
+  font-size: 0.95rem;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.controls input,
+.controls select {
+  padding: 8px 10px;
+  border: 1px solid #b7c9df;
+  border-radius: 8px;
+  min-width: 220px;
+}
+
+.controls select {
+  min-width: 80px;
+}
+
+.controls button {
+  padding: 9px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #1b69d2;
+  color: #fff;
+  cursor: pointer;
+}
+
+.controls button:disabled {
+  background: #9fb8dd;
+  cursor: not-allowed;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+
+.table th,
+.table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e5eef7;
+  text-align: left;
+}
+
+.table th {
+  background: #eff5ff;
+  color: #1e3c66;
+}
+
+.table tr:hover {
+  background: #f2f7ff;
+}
+
+.table tr.selected {
+  background: #dfefff;
+  border-left: 3px solid #1b69d2;
+}
+
+.info {
+  margin: 12px 0;
+  color: #1e3c66;
+}
+
+.error {
+  margin: 12px 0;
+  color: #c0392b;
+  font-weight: 600;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.pagination button {
+  padding: 8px 12px;
+  border: 1px solid #b7c9df;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  cursor: not-allowed;
+  color: #9fb0c1;
+  border-color: #d5ddeb;
+}
+
+.expenses {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #d7e4f4;
+}
+
+.subheader h3 {
+  margin: 0;
+  color: #0f3a69;
+}

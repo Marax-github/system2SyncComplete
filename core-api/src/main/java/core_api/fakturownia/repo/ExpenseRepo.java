@@ -2,6 +2,8 @@ package core_api.fakturownia.repo;
 
 import core_api.fakturownia.entity.ExpenseEntity;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -47,4 +49,6 @@ public interface ExpenseRepo extends JpaRepository<ExpenseEntity, Long> {
                 @Param("currency") String currency,
                 @Param("viewUrl") String viewUrl,
                 @Param("clientExtId") Long clientExtId);
+
+    Page<ExpenseEntity> findByClientExtId(Long clientExtId, Pageable pageable);
 }
