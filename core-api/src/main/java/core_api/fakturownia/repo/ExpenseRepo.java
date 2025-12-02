@@ -51,4 +51,19 @@ public interface ExpenseRepo extends JpaRepository<ExpenseEntity, Long> {
                 @Param("clientExtId") Long clientExtId);
 
     Page<ExpenseEntity> findByClientExtId(Long clientExtId, Pageable pageable);
+
+    Page<ExpenseEntity> findByClientExtIdIsNull(Pageable pageable);
+
+    Optional<ExpenseEntity> findByExtId(Long extId);
+
+    @Query("""
+            SELECT e FROM ExpenseEntity e
+            WHERE (:q = '' OR lower(e.number) LIKE lower(concat('%', :q, '%'))
+                   OR lower(e.buyerName) LIKE lower(concat('%', :q, '%')))
+              AND (:unassigned = false OR e.clientExtId IS NULL)
+            """)
+    Page<ExpenseEntity> search(
+            @Param("q") String query,
+            @Param("unassigned") boolean onlyUnassigned,
+            Pageable pageable);
 }

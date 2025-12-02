@@ -1,0 +1,34 @@
+.shell {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 12px 12px 24px;
+}
+
+.tabs {
+  display: inline-flex;
+  gap: 6px;
+  background: #e8f0fb;
+  padding: 6px;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+
+.tabs button {
+  border: none;
+  background: transparent;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #1e3c66;
+  font-weight: 600;
+}
+
+.tabs button.active {
+  background: #1b69d2;
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(27, 105, 210, 0.25);
+}
+
+.tabs button:not(.active):hover {
+  background: #d6e4f9;
+}

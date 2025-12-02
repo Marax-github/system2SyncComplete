@@ -1,1 +1,9 @@
-<app-client-list></app-client-list>
+<main class="shell">
+  <nav class="tabs">
+    <button type="button" [class.active]="activeTab === 'clients'" (click)="activeTab = 'clients'">Klienci</button>
+    <button type="button" [class.active]="activeTab === 'pobranie'" (click)="activeTab = 'pobranie'">Formularz pobrania</button>
+  </nav>
+
+  <app-client-list *ngIf="activeTab === 'clients'"></app-client-list>
+  <app-pobranie-form *ngIf="activeTab === 'pobranie'"></app-pobranie-form>
+</main>

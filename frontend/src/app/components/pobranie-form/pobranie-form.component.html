@@ -1,0 +1,209 @@
+<section class="pobranie">
+  <header class="header">
+    <div>
+      <h2>Formularz pobrania</h2>
+      <p class="subtitle">Wybierz fakturę kosztową i przypisz do niej klienta z lokalnej bazy</p>
+    </div>
+    <div class="chips">
+      <span class="chip" *ngIf="selectedExpense">Faktura: {{ selectedExpense.number }}</span>
+      <span class="chip" *ngIf="selectedClient">Klient: {{ selectedClient.name }}</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Faktury kosztowe</h3>
+          <p class="subtitle">Źródło: lokalna tabela expenses</p>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" [(ngModel)]="onlyUnassigned" (change)="onExpenseSearch()" />
+          <span>Tylko bez klienta</span>
+        </label>
+      </div>
+
+      <div class="controls">
+        <input
+          type="text"
+          [(ngModel)]="expQuery"
+          (keyup.enter)="onExpenseSearch()"
+          placeholder="Szukaj po numerze / nabywcy..."
+          [disabled]="expLoading"
+        />
+        <button type="button" (click)="onExpenseSearch()" [disabled]="expLoading">Szukaj</button>
+        <label>
+          Na stronę:
+          <select [(ngModel)]="expSize" (change)="onExpenseSearch()" [disabled]="expLoading">
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="20">20</option>
+            <option [ngValue]="50">50</option>
+          </select>
+        </label>
+      </div>
+
+      <div *ngIf="expLoading" class="info">Ładuję faktury...</div>
+      <div *ngIf="expError" class="error">{{ expError }}</div>
+
+      <table *ngIf="!expLoading && !expError && expenses.length" class="table">
+        <thead>
+          <tr>
+            <th>Numer</th>
+            <th>Data</th>
+            <th>Nabywca</th>
+            <th>Kwota</th>
+            <th>Klient</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let e of expenses"
+            (click)="selectExpense(e)"
+            [class.selected]="selectedExpense?.extId === e.extId"
+            title="Kliknij, aby wybrać fakturę"
+          >
+            <td>{{ e.number }}</td>
+            <td>{{ e.sellDate || e.issueDate || '—' }}</td>
+            <td>{{ e.buyerName || '—' }}</td>
+            <td>{{ e.priceGross | number:'1.2-2' }} {{ e.currency }}</td>
+            <td>
+              <span *ngIf="e.clientExtId; else noClient">extId: {{ e.clientExtId }}</span>
+              <ng-template #noClient><span class="muted">brak</span></ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="!expLoading && !expError && !expenses.length" class="info">Brak faktur spełniających kryteria.</div>
+
+      <div class="pagination" *ngIf="!expLoading && expTotalPages">
+        <button type="button" (click)="expPrev()" [disabled]="expPage === 0 || expLoading">Poprzednia</button>
+        <span>Strona {{ expPage + 1 }} / {{ expTotalPages }} • {{ expTotalElements }} rekordów</span>
+        <button type="button" (click)="expNext()" [disabled]="expPage + 1 >= expTotalPages || expLoading">Następna</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Przypisz klienta</h3>
+          <p class="subtitle">Najpierw zaznacz fakturę po lewej, potem wybierz klienta</p>
+        </div>
+      </div>
+
+      <div *ngIf="selectedExpense; else noExpense" class="selected-box">
+        <p><strong>Wybrana faktura:</strong> {{ selectedExpense.number }} (extId: {{ selectedExpense.extId }})</p>
+        <p>Kwota: {{ selectedExpense.priceGross | number:'1.2-2' }} {{ selectedExpense.currency }} • Data: {{ selectedExpense.sellDate || selectedExpense.issueDate || '—' }}</p>
+      </div>
+      <ng-template #noExpense>
+        <div class="info">Wybierz fakturę po lewej, aby kontynuować.</div>
+      </ng-template>
+
+      <div class="controls">
+        <input
+          type="text"
+          [(ngModel)]="clientQuery"
+          (keyup.enter)="onClientSearch()"
+          placeholder="Szukaj klienta po nazwie..."
+          [disabled]="clientLoading"
+        />
+        <button type="button" (click)="onClientSearch()" [disabled]="clientLoading">Szukaj</button>
+        <label>
+          Na stronę:
+          <select [(ngModel)]="clientSize" (change)="onClientSearch()" [disabled]="clientLoading">
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="20">20</option>
+          </select>
+        </label>
+      </div>
+
+      <div *ngIf="clientLoading" class="info">Ładuję klientów...</div>
+      <div *ngIf="clientError" class="error">{{ clientError }}</div>
+
+      <table *ngIf="!clientLoading && !clientError && clients.length" class="table">
+        <thead>
+          <tr>
+            <th>Nazwa</th>
+            <th>NIP</th>
+            <th>Miasto</th>
+            <th>extId</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let c of clients"
+            (click)="selectClient(c)"
+            [class.selected]="selectedClient?.extId === c.extId"
+            title="Kliknij, aby wybrać klienta"
+          >
+            <td>{{ c.name }}</td>
+            <td>{{ c.taxNo || '—' }}</td>
+            <td>{{ c.city || '—' }}</td>
+            <td>{{ c.extId }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="!clientLoading && !clientError && !clients.length" class="info">Brak wyników.</div>
+
+      <div class="pagination" *ngIf="!clientLoading && clientTotalPages">
+        <button type="button" (click)="clientPrev()" [disabled]="clientPage === 0 || clientLoading">Poprzednia</button>
+        <span>Strona {{ clientPage + 1 }} / {{ clientTotalPages }} • {{ clientTotalElements }} rekordów</span>
+        <button type="button" (click)="clientNext()" [disabled]="clientPage + 1 >= clientTotalPages || clientLoading">Następna</button>
+      </div>
+
+      <div class="selected-box" *ngIf="selectedClient">
+        <p><strong>Wybrany klient:</strong> {{ selectedClient.name }} (extId: {{ selectedClient.extId }})</p>
+        <p>NIP: {{ selectedClient.taxNo || '—' }} • Miasto: {{ selectedClient.city || '—' }}</p>
+      </div>
+
+      <div class="enrichment">
+        <label>
+          Kwota pobrania
+          <input
+            type="number"
+            step="0.01"
+            [(ngModel)]="collectionAmount"
+            [disabled]="assigning || !selectedExpense"
+            placeholder="np. 123.45"
+          />
+        </label>
+        <label>
+          Waluta
+          <input
+            type="text"
+            maxlength="8"
+            [(ngModel)]="collectionCurrency"
+            [disabled]="assigning || !selectedExpense"
+            placeholder="PLN"
+          />
+        </label>
+        <label class="full">
+          Notatka
+          <textarea
+            rows="2"
+            [(ngModel)]="collectionNote"
+            [disabled]="assigning || !selectedExpense"
+            placeholder="opcjonalnie: np. numer pobrania / uwagi"
+          ></textarea>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button
+          type="button"
+          (click)="attachClient()"
+          [disabled]="!selectedExpense || !selectedClient || assigning"
+        >
+          Przypisz klienta do faktury
+        </button>
+        <div class="hint">Musisz wskazać zarówno fakturę, jak i klienta.</div>
+      </div>
+
+      <div *ngIf="assignMessage" class="success">{{ assignMessage }}</div>
+      <div *ngIf="assignError" class="error">{{ assignError }}</div>
+    </div>
+  </div>
+</section>

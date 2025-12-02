@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 public interface ClientRepo extends JpaRepository<ClientEntity, Long> {
 
     @Transactional
@@ -73,9 +75,11 @@ public interface ClientRepo extends JpaRepository<ClientEntity, Long> {
                 @Param("useDeliveryAddress") String useDeliveryAddress,
                 @Param("deliveryAddress") String deliveryAddress,
                 @Param("company") String company,
-                @Param("mobilePhone") String mobilePhone,
-                @Param("taxNoCheck") String taxNoCheck,
-                @Param("balance") String balance);
+                    @Param("mobilePhone") String mobilePhone,
+                    @Param("taxNoCheck") String taxNoCheck,
+                    @Param("balance") String balance);
 
     Page<ClientEntity> findByNameContainingIgnoreCase(String name, Pageable pageable);
+
+    Optional<ClientEntity> findByExtId(Long extId);
 }
